@@ -425,6 +425,14 @@ a:hover { color: var(--gold); }
 
 .form-row textarea { resize: vertical; }
 
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .form-status {
   grid-column: 1 / -1;
   margin: 0;

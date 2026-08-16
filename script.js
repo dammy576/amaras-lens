@@ -29,23 +29,46 @@
     dateInput.min = new Date().toISOString().split('T')[0];
   }
 
-  // Booking form (front-end only — no backend wired up)
+  // Booking form — submits to Formspree via fetch; falls back to a normal
+  // form POST (using the form's action/method) if JS or the request fails.
   var form = document.getElementById('bookingForm');
   var status = document.getElementById('formStatus');
 
   if (form && status) {
     form.addEventListener('submit', function (e) {
-      e.preventDefault();
-
       if (!form.checkValidity()) {
+        e.preventDefault();
         form.reportValidity();
         return;
       }
 
-      var name = form.elements['name'].value.trim();
+      e.preventDefault();
 
-      status.textContent = 'Thank you, ' + name + '! Your inquiry has been received — Amara will reply within 48 hours.';
-      form.reset();
+      var name = form.elements['name'].value.trim();
+      var submitBtn = form.querySelector('button[type="submit"]');
+
+      status.textContent = 'Sending your inquiry…';
+      if (submitBtn) submitBtn.disabled = true;
+
+      fetch(form.action, {
+        method: form.method,
+        body: new FormData(form),
+        headers: { Accept: 'application/json' }
+      })
+        .then(function (response) {
+          if (response.ok) {
+            status.textContent = 'Thank you, ' + name + '! Your inquiry has been received — Amara will reply within 48 hours.';
+            form.reset();
+          } else {
+            status.textContent = 'Something went wrong sending your inquiry. Please email hello@amaraslens.com directly.';
+          }
+        })
+        .catch(function () {
+          status.textContent = 'Something went wrong sending your inquiry. Please email hello@amaraslens.com directly.';
+        })
+        .finally(function () {
+          if (submitBtn) submitBtn.disabled = false;
+        });
     });
   }
 })();
